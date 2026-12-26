@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#05070d" />
+  <title>Portfolio CMS — Atiq Ur Rehman</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="css/admin.css" />
+</head>
+<body>
+
+  <div class="ambient ambient-a"></div>
+  <div class="ambient ambient-b"></div>
+
+  <!-- =========================================================
+       AUTH SCREEN (Local PIN OR Supabase Email/Password)
+       ========================================================= -->
+  <section class="auth-screen" id="authScreen">
+    <div class="auth-card">
+      <div class="brand-lockup">
+        <span class="brand-mark">AR</span>
+        <div>
+          <b>ATIQ UR REHMAN</b>
+          <small>Supabase Portfolio CMS</small>
+        </div>
+      </div>
+
+      <h1 id="authHeading">CMS Login</h1>
+      <p class="auth-sub" id="authSub">
+        Projects, Services, Hero/About aur Contact manage karne ke liye login karein.
+      </p>
+
+      <form id="authForm" autocomplete="off">
+        <label class="field hidden" id="emailField">
+          <span>Admin Email (Supabase)</span>
+          <input type="email" id="emailInput" placeholder="you@example.com" />
+        </label>
+
+        <label class="field">
+          <span id="passLabel">Admin PIN / Password</span>
+          <input type="password" id="passInput" placeholder="Enter PIN or password" required />
+        </label>
+
+        <div class="auth-error" id="authError"></div>
+        <button type="submit" class="btn btn-primary full-width" id="loginBtn">
+          Unlock CMS <span>→</span>
+        </button>
+      </form>
+
+      <a href="index.html" class="auth-back">← Back to Portfolio</a>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       CMS DASHBOARD
+       ========================================================= -->
+  <div class="admin-app hidden" id="adminApp">
+
+    <header class="topbar">
+      <div class="topbar-left">
+        <a href="index.html" class="brand-lockup compact">
+          <span class="brand-mark">AR</span>
+          <div>
+            <b>ATIQ PORTFOLIO CMS</b>
+            <small id="userLabel">Local Admin</small>
+          </div>
+        </a>
+        <span class="mode-badge" id="modeBadge">LOCAL MODE</span>
+      </div>
+
+      <div class="topbar-right">
+        <a href="index.html" class="btn btn-ghost btn-sm" target="_blank" rel="noopener">
+          View Portfolio <span>↗</span>
+        </a>
+        <button type="button" class="btn btn-ghost btn-sm" id="exportBackupBtn">
+          Backup JSON
+        </button>
+        <label class="btn btn-ghost btn-sm file-btn">
+          Import
+          <input type="file" id="importBackupInput" accept="application/json" hidden />
+        </label>
+        <button type="button" class="btn btn-icon" id="logoutBtn" title="Logout / Lock">
+          🔒
+        </button>
+      </div>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <nav class="cms-tabs" aria-label="CMS sections">
+      <button type="button" class="cms-tab active" data-section="projects">Projects</button>
+      <button type="button" class="cms-tab" data-section="services">Services</button>
+      <button type="button" class="cms-tab" data-section="hero">Hero &amp; About</button>
+      <button type="button" class="cms-tab" data-section="showcase">Interior &amp; SaaS</button>
+      <button type="button" class="cms-tab" data-section="contact">Contact &amp; Footer</button>
+    </nav>
+
+    <main class="container">
+
+      <!-- Mode Info Banner -->
+      <div class="info-banner" id="modeBanner">
+        <div>
+          <b>Supabase CMS Ready:</b> Abhi yeh panel <strong>Local Mode</strong> mein chal raha hai. Live database se connect karne ke liye <code>supabase-schema.sql</code> Supabase mein run karein aur <code>api-config.js</code> mein <code>mode: "supabase"</code>, URL aur Anon Key paste karein (steps <code>SUPABASE_SETUP.md</code> mein).
+        </div>
+        <button type="button" class="banner-close" id="dismissBanner" aria-label="Dismiss">×</button>
+      </div>
+
+      <!-- =====================================================
+           SECTION 1: PROJECTS
+           ===================================================== -->
+      <section class="cms-section" id="sec-projects">
+        <div class="stats-grid">
+          <article class="stat-card"><small>Total Projects</small><strong id="statTotal">0</strong></article>
+          <article class="stat-card"><small>Published</small><strong id="statPublished" class="text-cyan">0</strong></article>
+          <article class="stat-card"><small>With Live Link</small><strong id="statLive" class="text-gold">0</strong></article>
+          <article class="stat-card"><small>Services</small><strong id="statServices">0</strong></article>
+        </div>
+
+        <div class="toolbar">
+          <div class="search-wrap">
+            <span class="search-icon">⌕</span>
+            <input type="search" id="searchInput" placeholder="Search projects by title, URL, tech..." />
+          </div>
+          <select id="categoryFilter" class="select-input" aria-label="Filter by category">
+            <option value="">All Categories</option>
+          </select>
+          <button type="button" class="btn btn-ghost btn-sm" id="exportJsBtn">Export JS</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="resetBtn">Reset Defaults</button>
+          <button type="button" class="btn btn-primary" id="openAddProjectBtn">+ Add Project</button>
+        </div>
+
+        <div class="admin-grid" id="projectsGrid"></div>
+        <div class="empty-state hidden" id="projectsEmpty">
+          <h3>Koi project nahi mila</h3>
+          <p>Filter change karein ya naya project add karein.</p>
+          <button type="button" class="btn btn-primary" id="emptyAddProjectBtn">+ Add Project</button>
+        </div>
+      </section>
+
+      <!-- =====================================================
+           SECTION 2: SERVICES
+           ===================================================== -->
+      <section class="cms-section hidden" id="sec-services">
+        <div class="section-bar">
+          <div>
+            <h2>Manage Services</h2>
+            <p>Portfolio ke Services cards add, edit ya remove karein.</p>
+          </div>
+          <button type="button" class="btn btn-primary" id="openAddServiceBtn">+ Add Service</button>
+        </div>
+        <div class="admin-grid" id="servicesGrid"></div>
+      </section>
+
+      <!-- =====================================================
+           SECTION 3: HERO & ABOUT
+           ===================================================== -->
+      <section class="cms-section hidden" id="sec-hero">
+        <form class="panel-card" id="heroAboutForm">
+          <div class="section-bar">
+            <div>
+              <h2>Hero Section</h2>
+              <p>Homepage top headline, intro text aur 3 stat badges edit karein.</p>
+            </div>
+            <button type="submit" class="btn btn-primary">Save Hero &amp; About</button>
+          </div>
+
+          <div class="form-grid">
+            <label class="field span-2">
+              <span>Eyebrow Tag</span>
+              <input type="text" id="hEyebrow" />
+            </label>
+            <label class="field">
+              <span>Headline (Before Accent)</span>
+              <input type="text" id="hBefore" />
+            </label>
+            <label class="field">
+              <span>Headline Accent Word (Italic)</span>
+              <input type="text" id="hAccent" />
+            </label>
+            <label class="field span-2">
+              <span>Headline (After Accent)</span>
+              <input type="text" id="hAfter" />
+            </label>
+            <label class="field span-2">
+              <span>Hero Intro Paragraph</span>
+              <textarea id="hText" rows="3"></textarea>
+            </label>
+
+            <div class="divider span-2" style="margin: 10px 0;"></div>
+            <label class="field span-2">
+              <span>Hero Profile Photo URL</span>
+              <input type="text" id="hPhotoUrl" placeholder="https://i.ibb.co/..." />
+            </label>
+            <label class="field">
+              <span>Hero Photo Badge</span>
+              <input type="text" id="hPhotoBadge" placeholder="WEB DEVELOPMENT" />
+            </label>
+            <label class="field">
+              <span>Hero Photo Title</span>
+              <input type="text" id="hPhotoTitle" placeholder="Digital Product Builder" />
+            </label>
+
+            <label class="field"><span>Stat 1 Value</span><input type="text" id="hM1Val" placeholder="10+" /></label>
+            <label class="field"><span>Stat 1 Label</span><input type="text" id="hM1Lbl" placeholder="Creative & Technical Areas" /></label>
+            <label class="field"><span>Stat 2 Value</span><input type="text" id="hM2Val" placeholder="2D → 3D" /></label>
+            <label class="field"><span>Stat 2 Label</span><input type="text" id="hM2Lbl" placeholder="Visual Workflow" /></label>
+            <label class="field"><span>Stat 3 Value</span><input type="text" id="hM3Val" placeholder="SaaS" /></label>
+            <label class="field"><span>Stat 3 Label</span><input type="text" id="hM3Lbl" placeholder="Product Mindset" /></label>
+          </div>
+
+          <div class="divider"></div>
+          <h3 class="sub-heading">About Section</h3>
+
+          <div class="form-grid">
+            <label class="field span-2">
+              <span>Lead Statement (Bold)</span>
+              <textarea id="aLead" rows="2"></textarea>
+            </label>
+            <label class="field span-2">
+              <span>Paragraph 1</span>
+              <textarea id="aP1" rows="3"></textarea>
+            </label>
+            <label class="field span-2">
+              <span>Paragraph 2</span>
+              <textarea id="aP2" rows="3"></textarea>
+            </label>
+          </div>
+
+          <div class="divider"></div>
+          <div class="section-bar" style="margin-bottom: 12px;">
+            <div>
+              <h3 class="sub-heading" style="margin-bottom: 2px;">About Capability Cards</h3>
+              <p>About section ke chhote cards (01–06) edit, add ya remove karein.</p>
+            </div>
+            <button type="button" class="btn btn-ghost btn-sm" id="addCapBtn">+ Add Card</button>
+          </div>
+          <div id="capEditor" style="display:flex;flex-direction:column;gap:10px;"></div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Save Hero &amp; About</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- =====================================================
+           SECTION 4: INTERIOR & SAAS SHOWCASE
+           ===================================================== -->
+      <section class="cms-section hidden" id="sec-showcase">
+        <form class="panel-card" id="showcaseForm">
+          <div class="section-bar">
+            <div>
+              <h2>Interior &amp; Visualization Section</h2>
+              <p>Interior showcase heading aur 3 feature cards update karein.</p>
+            </div>
+            <button type="submit" class="btn btn-primary">Save Interior &amp; SaaS</button>
+          </div>
+
+          <div class="form-grid">
+            <label class="field span-2"><span>Eyebrow Label</span><input type="text" id="iEyebrow" /></label>
+            <label class="field"><span>Title Before Accent</span><input type="text" id="iBefore" /></label>
+            <label class="field"><span>Title Accent (Italic)</span><input type="text" id="iAccent" /></label>
+            <label class="field span-2"><span>Title After Accent</span><input type="text" id="iAfter" /></label>
+            <label class="field span-2"><span>Subtitle</span><textarea id="iSubtitle" rows="2"></textarea></label>
+          </div>
+
+          <h3 class="sub-heading" style="margin-top:18px;">Interior Feature Cards (3)</h3>
+          <div id="interiorCardsEditor" style="display:flex;flex-direction:column;gap:10px;"></div>
+
+          <div class="divider"></div>
+          <h2 style="font-family:'Space Grotesk',sans-serif;font-size:22px;margin-bottom:4px;">SaaS / Synvora AI Section</h2>
+          <p style="color:var(--muted);font-size:13px;margin-bottom:16px;">SaaS product showcase heading, spotlight title aur module names edit karein.</p>
+
+          <div class="form-grid">
+            <label class="field span-2"><span>Eyebrow Label</span><input type="text" id="saEyebrow" /></label>
+            <label class="field"><span>Title Before Accent</span><input type="text" id="saBefore" /></label>
+            <label class="field"><span>Title Accent (Italic)</span><input type="text" id="saAccent" /></label>
+            <label class="field span-2"><span>Subtitle</span><textarea id="saSubtitle" rows="2"></textarea></label>
+            <label class="field"><span>Spotlight Heading Before</span><input type="text" id="saSpotBefore" /></label>
+            <label class="field"><span>Spotlight Heading Accent</span><input type="text" id="saSpotAccent" /></label>
+            <label class="field span-2"><span>SaaS Modules (comma separated)</span><input type="text" id="saModules" placeholder="CRM, Finance, Inventory, Employees & HR, Analytics, AI & Automation" /></label>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Save Interior &amp; SaaS</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- =====================================================
+           SECTION 4: CONTACT & FOOTER
+           ===================================================== -->
+      <section class="cms-section hidden" id="sec-contact">
+        <form class="panel-card" id="contactFormCms">
+          <div class="section-bar">
+            <div>
+              <h2>Contact &amp; Footer Info</h2>
+              <p>Email, WhatsApp number (contact form + buttons) aur footer text update karein.</p>
+            </div>
+            <button type="submit" class="btn btn-primary">Save Contact Info</button>
+          </div>
+
+          <div class="form-grid">
+            <label class="field">
+              <span>Email Address</span>
+              <input type="email" id="cEmail" placeholder="you@gmail.com" />
+            </label>
+            <label class="field">
+              <span>WhatsApp Number (Country code, no +)</span>
+              <input type="text" id="cWhatsapp" placeholder="923302820612" />
+            </label>
+            <label class="field">
+              <span>Footer Brand Name</span>
+              <input type="text" id="cFooterBrand" placeholder="ATIQ UR REHMAN" />
+            </label>
+            <label class="field">
+              <span>Footer Tagline</span>
+              <input type="text" id="cFooterTagline" placeholder="Designing • Developing • Visualizing • Building" />
+            </label>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Save Contact Info</button>
+          </div>
+        </form>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- =========================================================
+       PROJECT MODAL
+       ========================================================= -->
+  <div class="modal-backdrop hidden" id="projectModal" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <span class="modal-eyebrow" id="pModalEyebrow">NEW PROJECT</span>
+          <h2 id="pModalTitle">Add Project</h2>
+        </div>
+        <button type="button" class="modal-close" data-close="projectModal">×</button>
+      </div>
+
+      <form id="projectForm">
+        <input type="hidden" id="pEditingId" />
+        <div class="form-grid">
+          <label class="field span-2">
+            <span>Project Title *</span>
+            <input type="text" id="pTitle" required placeholder="e.g. Modern E-Commerce Store" />
+          </label>
+          <label class="field">
+            <span>Category *</span>
+            <select id="pCategory" required></select>
+          </label>
+          <label class="field">
+            <span>Project ID (Slug)</span>
+            <input type="text" id="pId" placeholder="auto-generated" />
+          </label>
+          <label class="field span-2">
+            <span>Live Preview URL</span>
+            <div class="input-with-btn">
+              <input type="url" id="pUrl" placeholder="https://example.com" />
+              <a id="pTestUrlBtn" class="btn btn-ghost btn-sm disabled" href="#" target="_blank" rel="noopener">Open ↗</a>
+            </div>
+          </label>
+          <label class="field span-2">
+            <span>Description *</span>
+            <textarea id="pDescription" rows="3" required></textarea>
+          </label>
+          <label class="field span-2">
+            <span>Image URL (optional — blank + Live URL = auto screenshot)</span>
+            <input type="text" id="pImage" placeholder="https://..." />
+            <div class="upload-row">
+              <label class="btn btn-ghost btn-sm file-btn">Upload Image<input type="file" id="pImageFile" accept="image/*" hidden /></label>
+              <button type="button" class="btn btn-ghost btn-sm" id="pClearImgBtn">Clear</button>
+            </div>
+          </label>
+          <div class="preview-box span-2">
+            <img id="pImagePreview" alt="Preview" class="hidden" />
+            <div class="preview-placeholder" id="pPreviewPlaceholder">Image preview</div>
+          </div>
+          <label class="field span-2">
+            <span>Technologies (comma separated)</span>
+            <input type="text" id="pTech" placeholder="HTML, CSS, JS, Supabase" />
+          </label>
+          <label class="field span-2">
+            <span>Project Type / Subtitle (optional)</span>
+            <input type="text" id="pType" placeholder="e.g. AI-Powered SaaS Ecosystem" />
+          </label>
+          <div class="toggle-row span-2">
+            <label class="toggle"><input type="checkbox" id="pPublished" checked /><span>Published</span></label>
+            <label class="toggle"><input type="checkbox" id="pFeatured" /><span>Featured</span></label>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" data-close="projectModal">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="pSaveBtn">Save Project</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       SERVICE MODAL
+       ========================================================= -->
+  <div class="modal-backdrop hidden" id="serviceModal" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <span class="modal-eyebrow" id="sModalEyebrow">SERVICE</span>
+          <h2 id="sModalTitle">Add Service</h2>
+        </div>
+        <button type="button" class="modal-close" data-close="serviceModal">×</button>
+      </div>
+
+      <form id="serviceForm">
+        <input type="hidden" id="sEditingId" />
+        <div class="form-grid">
+          <label class="field">
+            <span>Service Number</span>
+            <input type="text" id="sNum" placeholder="09" />
+          </label>
+          <label class="field">
+            <span>Photo Badge</span>
+            <input type="text" id="sBadge" placeholder="WEB / DEVELOPMENT" />
+          </label>
+          <label class="field span-2">
+            <span>Service Title *</span>
+            <input type="text" id="sTitle" required placeholder="e.g. UI/UX Design" />
+          </label>
+          <label class="field span-2">
+            <span>Description *</span>
+            <textarea id="sDescription" rows="3" required></textarea>
+          </label>
+          <label class="field span-2">
+            <span>Image URL</span>
+            <input type="text" id="sImage" placeholder="https://..." />
+          </label>
+          <label class="field span-2">
+            <span>Tags (comma separated)</span>
+            <input type="text" id="sTags" placeholder="Figma, Wireframes, Prototyping" />
+          </label>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" data-close="serviceModal">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="sSaveBtn">Save Service</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       DELETE CONFIRM MODAL
+       ========================================================= -->
+  <div class="modal-backdrop hidden" id="confirmModal" role="dialog" aria-modal="true">
+    <div class="modal-card confirm-card">
+      <h3 id="confirmTitle">Remove Karein?</h3>
+      <p id="confirmText">Yeh item portfolio se remove ho jayega.</p>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-ghost" data-close="confirmModal">Cancel</button>
+        <button type="button" class="btn btn-danger" id="confirmDeleteBtn">Remove</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="projects-data.js"></script>
+  <script src="api-config.js"></script>
+  <script src="portfolio-store.js"></script>
+  <script src="admin.js"></script>
+</body>
+</html>
